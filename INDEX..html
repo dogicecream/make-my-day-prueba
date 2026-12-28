@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="es" data-col="mostaza">
+<head>
+<meta charset="utf-8">
+<title>LiveRadar versión 9</title>
+<meta name="claude:search" content="Maqueta móvil de LiveRadar, una app de conciertos en Madrid recomendados por personas. Abre con una presentación animada de seis segundos, crea un perfil corto y elige qué ver con un mando de amplificador que se despliega: para ti, mi gente, sorpréndeme o todos. Un calendario térmico muestra los días con más conciertos afines. Fondo amarillo con seis colores para comparar.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400..900&family=Schibsted+Grotesk:wght@400..900&family=Sora:wght@400..800&display=swap">
+<style>
+/* Cada color es un bloque de variables. --top: texto sobre el fondo; --ink: texto sobre blanco; --say: acento sobre blanco; --pop: acento sobre el fondo */
+:root{color-scheme:light;--card:#fff;--on:#fff;--r:22px;--f:Figtree,Arial,sans-serif;--line:#e6e2da;--top:var(--ink);--pop:var(--say);--main:var(--ink);--soft:color-mix(in srgb,var(--ink) 76%,#fff)}
+[data-col=mostaza]{--bg:#ffd338;--ink:#1a1a4b;--tint:#ffeeb0;--say:#c42a52}
+[data-col=tostado]{--bg:#dca42a;--ink:#2c1710;--tint:#fae8bd;--say:#a5301c;--pop:#8c1f10}
+[data-col=coral]{--bg:#ff8264;--ink:#34103a;--tint:#ffe1d8;--say:#b8283a;--pop:#34103a}
+[data-col=turquesa]{--bg:#53cfc0;--ink:#0a3040;--tint:#d3f3ee;--say:#b8285a;--pop:#a01f4c}
+[data-col=rosa]{--bg:#ffabc8;--ink:#401034;--tint:#ffe4ee;--say:#b3204f}
+[data-col=azul]{--bg:#2c4bdc;--ink:#121c5e;--tint:#e0e6ff;--say:#c42a52;--top:#fff;--pop:#ffd338}
+*{box-sizing:border-box;min-width:0}
+html{height:100%}
+body{margin:0;background:var(--bg);color:var(--top);font:16px/1.45 var(--f);overflow-x:clip;padding-bottom:84px}
+body:has(.reg){padding-bottom:0}
+h1,h2,h3,p{margin:0}h1,h2,h3{line-height:1.05;text-wrap:balance}
+button,input{font:inherit;color:inherit}button{cursor:pointer;background:none;border:0;padding:0;text-align:inherit}
+:focus-visible{outline:3px solid var(--pop);outline-offset:2px}
+.wrap{max-width:660px;margin:auto;padding-inline:16px}
+.soft{color:color-mix(in srgb,currentColor 80%,transparent)}
+.open,.acts,.box,.in,.none,.tag:not(.on),.sug{color:var(--ink)}
+.hi .btn,.next .btn{background:var(--top);color:var(--bg)}.more.btn{color:var(--top);box-shadow:inset 0 0 0 1.5px var(--top)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border-radius:var(--r);background:var(--main);color:var(--on);font-weight:700;text-decoration:none}
+.btn.alt{background:none;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.btn.wide{width:100%}.btn[disabled]{opacity:.4;cursor:default}
+.link{min-height:44px;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.on svg.i.fill{fill:currentColor}
+/* cabecera */
+.top{display:flex;align-items:center;gap:6px;padding-block:12px}
+.logo{margin-right:auto;font-size:25px;font-weight:800;letter-spacing:-.045em;line-height:1;padding-top:8px}
+.logo span{position:relative;display:inline-block}.logo span::before{content:"";position:absolute;left:50%;top:-.12em;width:.2em;height:.2em;margin-left:-.1em;border-radius:50%;background:var(--pop);box-shadow:0 0 0 .1em var(--bg),0 0 0 .16em var(--pop)}
+.ic{position:relative;width:46px;height:46px;display:grid;place-items:center;border-radius:50%}
+.dot{position:absolute;right:9px;top:8px;width:12px;height:12px;border-radius:50%;background:var(--pop);border:2px solid var(--bg)}
+.av{display:inline-grid;place-items:center;width:var(--s,28px);height:var(--s,28px);border-radius:50%;font-weight:800;font-size:calc(var(--s,28px)*.38);flex:none;background:var(--c);color:#fff}
+.avs{display:flex;flex:none}.avs .av+.av{margin-left:-8px}.avs .av{box-shadow:0 0 0 2px var(--card)}
+/* bienvenida */
+.hi{padding-block:14px 22px;display:grid;gap:12px;justify-items:start}
+.hi h1{font-size:clamp(36px,10.5vw,54px);font-weight:850;letter-spacing:-.035em}
+/* filtros */
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-block:4px 10px;margin-inline:-16px;padding-inline:16px}
+.chip{flex:none;min-height:44px;padding:0 16px;border-radius:99px;font-weight:650;box-shadow:inset 0 0 0 1.5px var(--line)}
+.chip.on{background:var(--top);color:var(--bg);box-shadow:none}
+.chip:not(.on){background:color-mix(in srgb,var(--bg) 66%,#fff);color:var(--ink);box-shadow:none}
+.sec{font-size:22px;font-weight:800;letter-spacing:-.02em;margin:26px 0 12px}
+/* tarjeta: el mismo HTML para los tres diseños */
+.card{position:relative;background:var(--card)}
+.open{display:block;width:100%}
+.open h3{font-weight:800;letter-spacing:-.025em;overflow-wrap:anywhere}
+.why{display:flex;align-items:center;gap:9px;font-size:15px;font-weight:600;line-height:1.25}
+.acts{display:flex;gap:6px;align-items:center}
+.rec{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;border-radius:var(--r);font-weight:700;box-shadow:inset 0 0 0 1.5px var(--main);color:var(--main)}
+.rec.on{background:var(--main);color:var(--on)}
+.mini{width:46px;height:46px;display:grid;place-items:center;border-radius:var(--r);color:var(--ink)}
+.mini.on{color:var(--say)}
+.more{display:block;margin:18px auto}
+.foot{padding-block:22px;font-size:14px;display:grid;gap:6px;justify-items:start}
+.none{padding:36px 20px;text-align:center;background:var(--card);border-radius:var(--r)}
+/* hojas */
+dialog{border:0;padding:0;margin:auto auto 0;width:min(100%,560px);max-width:none;max-height:92dvh;overflow:auto;background:var(--card);color:var(--ink);border-radius:22px 22px 0 0}
+dialog::backdrop{background:#0009}
+@media(min-width:700px){dialog{margin:auto;border-radius:22px}}
+.sh{padding:20px 18px 28px;display:grid;gap:18px}
+.sh>header{display:flex;gap:12px;align-items:start}.sh>header>div{flex:1}
+.sh h2{font-size:32px;font-weight:850;letter-spacing:-.03em;overflow-wrap:anywhere}
+.sh h3{font-size:18px;font-weight:800}
+.x{width:44px;height:44px;border-radius:50%;background:var(--tint);display:grid;place-items:center;flex:none}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.p{display:flex;align-items:center;gap:12px;padding-block:9px;border-top:1px solid var(--line)}
+.p .who{flex:1;display:flex;gap:12px;align-items:center;min-height:44px;line-height:1.25}.p b{display:block}.p small{font-size:14px;color:var(--soft)}
+.fol{min-height:44px;padding:0 14px;border-radius:99px;font-weight:700;font-size:15px;box-shadow:inset 0 0 0 1.5px var(--ink)}
+.fol.on{background:var(--ink);color:var(--card)}
+.tags{display:flex;flex-wrap:wrap;gap:8px}
+.tag{min-height:44px;padding:0 15px;border-radius:99px;display:inline-flex;align-items:center;gap:8px;font-weight:650;background:var(--tint)}
+.tag.on{background:var(--main);color:var(--on)}
+.in{width:100%;min-height:54px;padding:0 16px;border:1.5px solid var(--ink);border-radius:var(--r);background:var(--card);font-size:17px}
+label{display:grid;gap:6px;font-weight:650}
+.phone{background:linear-gradient(#27406e,#a4586b);color:#fff;border-radius:18px;padding:16px;display:grid;gap:16px}
+.push{background:#fffffff0;color:#1b1b1b;border-radius:14px;padding:12px;display:flex;gap:12px;align-items:center;font-size:15px;line-height:1.3}
+.app{position:relative;width:46px;height:46px;border-radius:12px;background:#fff;display:grid;place-items:center;color:#d92b1c;font-weight:900;font-size:22px;flex:none}
+.app .dot{right:-5px;top:-5px;background:#ff3b30;border-color:#fff;width:15px;height:15px}
+/* registro */
+.reg{min-height:calc(100dvh - 52px);display:flex;flex-direction:column;gap:16px;padding-block:14px 0}
+.reg h1{font-size:clamp(32px,9vw,44px);font-weight:850;letter-spacing:-.035em}
+.bar{display:flex;gap:5px;flex:1}.bar i{flex:1;height:6px;border-radius:9px;background:color-mix(in srgb,var(--top) 22%,transparent)}.bar i.on{background:var(--top)}
+.sug{display:grid;background:var(--card);border-radius:var(--r);overflow:hidden;box-shadow:0 0 0 1.5px var(--ink)}.sug:empty{display:none}
+.sug button{min-height:48px;padding:6px 16px;font-weight:650;border-top:1px solid var(--line)}
+.next{position:sticky;bottom:0;margin-top:auto;padding-block:12px;background:var(--bg)}
+.box{background:var(--card);border-radius:var(--r);padding:2px 14px}.box .p:first-child{border-top:0}
+.toast{position:fixed;left:50%;top:14px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);background:var(--ink);color:#fff;padding:12px 18px;border-radius:14px;font-weight:650;z-index:9}
+.toast:empty{display:none}
+/* selector de color: solo para la maqueta */
+.pick{display:flex;align-items:center;justify-content:center;padding:4px 8px;background:#101014;color:#fff;font:650 14px Arial,sans-serif}
+.pick span{width:76px}.pick button{width:44px;height:44px;display:grid;place-items:center}
+.pick i{width:26px;height:26px;border-radius:50%;background:var(--bg)}.pick .on i{outline:3px solid #fff;outline-offset:3px}
+.nav{position:fixed;z-index:4;inset:auto 0 0;display:flex;justify-content:center;background:var(--bg);border-top:1px solid color-mix(in srgb,var(--top) 22%,transparent);padding-bottom:env(safe-area-inset-bottom,0px)}
+.nav button{flex:1;max-width:220px;min-height:62px;display:grid;place-items:center;align-content:center;gap:3px;font-size:14px;font-weight:650;color:color-mix(in srgb,var(--top) 80%,transparent)}
+.nav .on{color:var(--top);font-weight:800;box-shadow:inset 0 4px var(--pop)}
+.page{font-size:34px;font-weight:850;letter-spacing:-.035em;margin:6px 0 14px}
+
+/* Tarjeta: el grupo manda; debajo, más pequeña, la gente que lo recomienda */
+.list{display:grid;gap:16px}
+.card{border-radius:22px;padding:18px 18px 14px;color:var(--ink)}
+.open{display:flex;gap:14px}
+.body{flex:1}
+.open h3{font-size:clamp(32px,9.4vw,40px);font-weight:900;letter-spacing:-.035em;line-height:1;margin-bottom:7px}
+.date{order:2;text-align:center;color:var(--say);font-weight:700;font-size:14px;line-height:1.1}
+.date b{display:block;font-size:34px;font-weight:900;line-height:1}
+.why{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-size:14px}
+.acts{margin:12px -6px 0;gap:4px}.acts .mini{width:44px}
+.acts .rec{padding:0 4px;font-size:15px;gap:5px;white-space:nowrap}.acts .rec svg{width:18px;height:18px}
+.rec:not(.on){background:var(--tint);box-shadow:none}
+@media(max-width:379px){.card .rec svg{display:none}}
+.mt+.mt{border-top:1px solid var(--line)}.mt .p{border:0;padding-bottom:4px}.cm{display:flex;flex-wrap:wrap;gap:6px;padding:0 0 13px 54px;font-size:14px}.cm>*{padding:3px 10px;border-radius:99px;background:var(--tint);font-weight:650}.cm b{background:var(--ink);color:#fff}
+[hidden]{display:none!important}
+/* mando plegado */
+.ttl{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0}
+.ttl .sec{margin:0}
+.dial{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px 0 8px;border-radius:99px;background:color-mix(in srgb,var(--bg) 66%,#fff);color:var(--ink);font-weight:700;font-size:15px;flex:none}
+.dial i{position:relative;width:28px;height:28px;border-radius:50%;background:var(--ink);transform:rotate(var(--turn))}.dial i::before{content:"";position:absolute;left:50%;top:4px;width:4px;height:10px;margin-left:-2px;border-radius:2px;background:#fff}
+/* personas que recomiendan: icono y nombre abren el perfil */
+.why:not(.one){display:block}
+.ppl{display:flex;gap:2px;margin:8px 0 0 -8px}
+.ppl .av{--s:34px}
+.ppl button{width:54px;min-height:54px;display:grid;justify-items:center;align-content:start;gap:3px;font-size:13px;font-weight:700;line-height:1.2}
+.ppl button>span:last-child{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ppl .plus{background:none;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink);font-size:14px}
+.why small{display:block;font-size:14px;font-weight:600;margin-top:7px}.one small{margin-top:2px}
+.why .rad{width:34px;height:34px;border-radius:50%;flex:none;display:grid;place-items:center;border:1.5px dashed var(--ink)}.rad svg.i{width:18px;height:18px}
+/* mando de amplificador */
+.amp{background:var(--ink);color:#fff;border-radius:22px;padding:12px 12px 14px;margin-bottom:12px}
+.sel{display:grid;grid-template-columns:1fr 104px 1fr;grid-template-rows:52px 52px;align-items:center}
+.sel button:not(.knob){min-height:44px;font-size:15px;font-weight:700;color:#ffffffc9;border-radius:12px;padding:0 4px}
+.sel .l{text-align:right}.sel .on:not(.knob){color:var(--dial,#ffd338)}
+.knob{grid-area:1/2/3/3;justify-self:center;position:relative;width:86px;height:86px;border-radius:50%;background:repeating-conic-gradient(#3a3b46 0 6deg,#15161d 6deg 12deg);box-shadow:0 5px 0 #0006}
+.knob::before{content:"";position:absolute;inset:9px;border-radius:50%;background:linear-gradient(150deg,#f3efe4,#a9a596)}
+.knob i{position:absolute;inset:0;transform:rotate(var(--turn));transition:transform .28s cubic-bezier(.3,1.5,.6,1)}
+.knob i::before{content:"";position:absolute;left:50%;top:11px;width:6px;height:27px;margin-left:-3px;border-radius:3px;background:#c42a52}
+.amp p{text-align:center;font-size:15px;margin-top:8px}
+/* calendario térmico */
+.heat{isolation:isolate;overflow:hidden;color:#fff;background:repeating-radial-gradient(circle at 50% 50%,#ffffff1c 0 1px,transparent 1px 44px),#0d1035;border-radius:22px;padding:14px 12px;margin-bottom:12px}
+.heat header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px;position:relative;z-index:2}
+.heat h2{font-size:18px;font-weight:800}.heat .link{font-size:15px;color:#fff;text-align:right}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.days>span{text-align:center;font-size:13px;font-weight:650;color:#ffffffc9;position:relative;z-index:1}
+.day{position:relative;height:54px;text-align:center;font-weight:800;font-size:18px;line-height:1.05}
+.day::before{content:"";position:absolute;z-index:0;inset:-9px;border-radius:50%;background:var(--h,none)}
+.day span{position:relative;z-index:1;display:grid;place-content:center;height:46px;margin:4px 2px;border-radius:14px}
+.day small{font-size:13px;font-weight:700}
+.day.on span{box-shadow:inset 0 0 0 3px #fff}.day[disabled]{opacity:.32;cursor:default}
+.day.hot span{color:#0d1035}
+.h1{--h:radial-gradient(circle,#2f6dffd9 0 18%,#2f6dff00 66%)}
+.h2{--h:radial-gradient(circle,#18b7a0 0 22%,#2f6dff80 48%,#2f6dff00 70%)}
+.h3{--h:radial-gradient(circle,#ffe14d 0 24%,#4fd07a 46%,#18b7a000 70%)}
+.h4{--h:radial-gradient(circle,#ffa62b 0 26%,#ffe14d 46%,#4fd07a00 71%)}
+.h5{--h:radial-gradient(circle,#ff6a4a 0 30%,#ffb02e 50%,#ffe14d00 73%)}
+.scale{display:flex;align-items:center;gap:8px;font-size:14px;margin-top:8px;position:relative;z-index:2}.scale i{flex:1;height:8px;border-radius:9px;background:linear-gradient(90deg,#2f6dff,#18b7a0,#ffe14d,#ffa62b,#ff6a4a)}
+/* presentación */
+.intro{position:fixed;inset:0;z-index:20;background:var(--bg);color:var(--top);display:grid;place-items:center;overflow:hidden;animation:out .35s 6.3s forwards}
+.intro .scr{position:absolute;left:50%;top:38%;width:min(150vw,760px);aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:repeating-radial-gradient(circle,transparent 0 13%,color-mix(in srgb,var(--top) 26%,transparent) 13% 13.5%)}
+.intro .sw{position:absolute;inset:0;border-radius:50%;background:conic-gradient(transparent 285deg,color-mix(in srgb,var(--top) 34%,transparent));animation:spin 2.1s linear 3}
+.intro .av{position:absolute;opacity:0;animation:pop .4s forwards}
+.intro .say{position:absolute;inset:auto 20px 17%;max-width:560px;margin:auto;font-size:clamp(34px,10vw,54px);font-weight:900;letter-spacing:-.035em;line-height:1.04;opacity:0}
+.intro .a{animation:beat 2s .1s both}.intro .b{animation:beat 2.2s 2.1s both}.intro .c{animation:come .4s 4.3s forwards}
+.intro .c small{display:block;font-size:20px;font-weight:700;letter-spacing:0;line-height:1.3;margin-top:10px}
+.intro .skip{position:absolute;right:10px;top:10px;min-height:48px;padding:0 16px;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+@keyframes spin{to{transform:rotate(1turn)}}@keyframes pop{0%{opacity:0;transform:scale(.3)}100%{opacity:1;transform:none}}
+@keyframes beat{0%{opacity:0;transform:translateY(16px)}14%,88%{opacity:1;transform:none}100%{opacity:0}}
+@keyframes come{0%{opacity:0;transform:translateY(16px)}100%{opacity:1;transform:none}}@keyframes out{to{opacity:0;visibility:hidden}}
+@media(prefers-reduced-motion:reduce){.intro .av,.intro .c{opacity:1}*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<nav class="pick" aria-label="Elegir color de la maqueta"><span id="cname"></span><button data-a="col" data-v="mostaza" aria-label="Mostaza" title="Mostaza"><i data-col="mostaza"></i></button><button data-a="col" data-v="tostado" aria-label="Tostado" title="Tostado"><i data-col="tostado"></i></button><button data-a="col" data-v="coral" aria-label="Coral" title="Coral"><i data-col="coral"></i></button><button data-a="col" data-v="turquesa" aria-label="Turquesa" title="Turquesa"><i data-col="turquesa"></i></button><button data-a="col" data-v="rosa" aria-label="Rosa" title="Rosa"><i data-col="rosa"></i></button><button data-a="col" data-v="azul" aria-label="Azul" title="Azul"><i data-col="azul"></i></button></nav>
+<main id="app"></main>
+<dialog id="dlg" aria-label="Detalle"></dialog>
+<div class="toast" id="toast" role="status"></div>
+<script>
+{
+// Conciertos reales de agendas públicas. n=artista, d=fecha, v=sala, s=estilos, r=quién lo recomienda (INVENTADO), sp=ficha del artista en Spotify
+const EVENTS=[
+{"id":"comandantetwin26","n":"Comandante Twin","d":"2026-12-26","v":"Sala La Riviera","s":["Rock"],"r":["Pablo","Nerea","Miguel"],"sp":"6MgIZuaJa0swshfLRDZMdw"},
+{"id":"johntalabot26","n":"John Talabot","d":"2026-12-26","v":"Mondo Disko","s":["House","Electrónica"],"r":["Ana","Lucía","David","Alba","Iván"],"sp":"1YvN5uOGQkHVUUlZUcnotD"},
+{"id":"amaral28","n":"Amaral","d":"2026-12-28","v":"Movistar Arena","s":["Pop rock"],"r":["Inés","Paula","Teresa","Álvaro","Dani","Carmen","Elena"],"sp":"4OkeTQCk0fvX6VBYpOOxDi"},
+{"id":"cupido29","n":"Cupido","d":"2026-12-29","v":"Sala La Riviera","s":["Indie pop","Urbano"],"r":["Noa","Inés","Marta","Sara","Alba"],"sp":"4cK5uxWRVJ3QOSfaBMX2Ex"},
+{"id":"casamarela30","n":"Casamarela","d":"2026-12-30","v":"Café La Palma","s":["Fusión","Mestizaje"],"r":[],"sp":"09mYcG0o2LJ4cpFK0N6G7E"},
+{"id":"pedropastor30","n":"Pedro Pastor","d":"2026-12-30","v":"Sala But","s":["Cantautor"],"r":["Carmen","Irene","David"],"sp":"12L0n6FPcTKBtKvWcFEbmP"},
+{"id":"sighclubnochevi31","n":"Sigh Club Nochevieja: DMX Krew","d":"2026-12-31","v":"Cadavra","s":["Electro"],"r":[],"sp":"4W1v5X4x0ObMOJVJreZX3k"},
+{"id":"carinito05","n":"Cariñito","d":"2027-01-05","v":"Sala Siroco","s":["Cumbia"],"r":[]},
+{"id":"bulo07","n":"Bulo","d":"2027-01-07","v":"Sala El Sol","s":["Rock"],"r":["Clara","Rubén","Nerea","Teresa"]},
+{"id":"carino07","n":"Cariño","d":"2027-01-07","v":"Sala La Riviera","s":["Indie pop"],"r":["Inés","Pablo","Noa","Marta","Lucía","Bea"],"sp":"7fWD0BSDlixbj6YNQyHTLh"},
+{"id":"calavento08","n":"Cala Vento","d":"2027-01-08","v":"Sala Copérnico","s":["Indie rock"],"r":["Clara","Lucía","Pablo","Rubén","Marta"],"sp":"6QpQ7WsYLIpTV3yRa0fJo1"},
+{"id":"carolinadurante08","n":"Carolina Durante","d":"2027-01-08","v":"Movistar Arena","s":["Indie","Punk pop"],"r":["Marta","Pablo","Rubén","Paula","Bea","Elena","Miguel"],"sp":"2BVE7Pqd8kxv9xEsuvoJoE"},
+{"id":"querido08","n":"Querido","d":"2027-01-08","v":"Sala El Sol","s":["Indie pop"],"r":["Marta","Inés","Bea"],"sp":"3ulrDH2Ccc1FPggTGbvxho"},
+{"id":"sienna08","n":"Sienna","d":"2027-01-08","v":"Sala La Riviera","s":["Indie pop"],"r":["Inés","Marta","Lucía","Noa"]},
+{"id":"sarria09","n":"Sarria","d":"2027-01-09","v":"Sala El Sol","s":["Folk rock","Psicodelia"],"r":["Clara","Jorge","Pablo"],"sp":"6vLjZKs3kZtOdbWFF4Kz68"},
+{"id":"tanxugueiras09","n":"Tanxugueiras","d":"2027-01-09","v":"Sala La Riviera","s":["Folk"],"r":["Pablo","Laura","Clara","Irene"],"sp":"1iHb53TMjvMaXZm0s4RWZi"},
+{"id":"shohai10","n":"Sho-Hai","d":"2027-01-10","v":"Sala La Riviera","s":["Rap"],"r":[],"sp":"1mvAv5jk1OSd3Tyv4aZEjK"},
+{"id":"thecrabapplesag10","n":"The Crab Apples + Agoraphobia","d":"2027-01-10","v":"Sala El Sol","s":["Indie rock"],"r":["Clara","Marta","Pablo"],"sp":"6u98K0jUUoIvIG5mPXRIWZ"},
+{"id":"posterboy13","n":"Poster Boy","d":"2027-01-13","v":"Sala El Sol","s":["Indie pop"],"r":[]},
+{"id":"casinodinosauri14","n":"Casino + Dinosaurio Meteorito","d":"2027-01-14","v":"Sala El Sol","s":["Indie"],"r":[],"sp":"1r4gp709Q4JlAbHDxwKbOD"},
+{"id":"funambulista14","n":"Funambulista","d":"2027-01-14","v":"Sala La Riviera","s":["Pop rock"],"r":[],"sp":"16UAI1WxiKCIKd4NHtFt2U"},
+{"id":"begut15","n":"Begut","d":"2027-01-15","v":"Sala Villanos","s":["Pop rock","Indie"],"r":["Pablo","Clara","Marta","Inés"],"sp":"7JivS2YOCfCKfjRcsbS08u"},
+{"id":"djrum15","n":"Djrum","d":"2027-01-15","v":"Sala Villanos","s":["Electrónica","Techno"],"r":["Ana","Iván","Alba","David"],"sp":"4HwlolvniI44ETSg5tajeZ"},
+{"id":"drugos15","n":"Drugos","d":"2027-01-15","v":"Sala La Riviera","s":["Indie rock"],"r":["Pablo","Lucía","Nerea"],"sp":"2UTXFJroj5cYXX4Wo8HSIJ"},
+{"id":"ezezez15","n":"Ezezez","d":"2027-01-15","v":"Sala Copérnico","s":["Punk","Rock"],"r":["Miguel","Rubén","Dani","Nerea"],"sp":"2C8yeU7Y8UkgUHr2maUwBF"},
+{"id":"ignite15","n":"Ignite","d":"2027-01-15","v":"Sala Nazca","s":["Hardcore punk"],"r":[],"sp":"48ErVeccMDF5UiHA4TdGWr"},
+{"id":"modelo15","n":"Modelo","d":"2027-01-15","v":"Sala El Sol","s":["Pop rock","Electropop"],"r":[]},
+{"id":"ninapolaca15","n":"Niña Polaca","d":"2027-01-15","v":"Movistar Arena","s":["Punk pop"],"r":["Elena","Paula","Rubén","Miguel","Nerea","Marta"],"sp":"7wItEsGHPEaFKnb1iJhbmW"},
+{"id":"ofunkillo15","n":"O'Funk'illo","d":"2027-01-15","v":"La Sala del Movistar Arena","s":["Funk","Rock"],"r":["Miguel","Pablo","Teresa","Dani"],"sp":"3GaVCQ4OFLD0BdrXoCKKh8"},
+{"id":"pavvla15","n":"Pavvla","d":"2027-01-15","v":"Sala Siroco","s":["Indie pop"],"r":["Inés","Marta","Lucía"],"sp":"6VyWLGXsjUekjMDWZ1jcwU"},
+{"id":"rubenpozo15","n":"Rubén Pozo","d":"2027-01-15","v":"Teatro Eslava","s":["Rock"],"r":["Rubén","Pablo","Dani","Clara"],"sp":"65mqRAn8AEZjc4M2lZvtSz"},
+{"id":"carmesi16","n":"Carmesí","d":"2027-01-16","v":"Sala Siroco","s":["Indie pop"],"r":["Inés","Marta","Elena"]},
+{"id":"mathewjonson16","n":"Mathew Jonson","d":"2027-01-16","v":"Sala Villanos","s":["Techno","House"],"r":["Ana","Iván","David"],"sp":"6PTy8QkZxHr7Thp8SPYE71"},
+{"id":"meritxellnedder16","n":"Meritxell Neddermann","d":"2027-01-16","v":"Condeduque","s":["Pop","Jazz"],"r":["Elena","Irene","Teresa"],"sp":"59IkSVLk0jDhOyNrXrtpYv"},
+{"id":"mikelerentxun16","n":"Mikel Erentxun","d":"2027-01-16","v":"Movistar Arena","s":["Pop rock"],"r":["Álvaro","Teresa","Dani","Rubén"],"sp":"7thnnayFyJnVOAJrpe5wMC"},
+{"id":"suicidecommando16","n":"Suicide Commando","d":"2027-01-16","v":"Sala Nazca","s":["Electro industrial","EBM"],"r":[],"sp":"4N99bzdRBNRi7hGNCpMuhu"},
+{"id":"thenewraemon16","n":"The New Raemon","d":"2027-01-16","v":"Sala Clamores","s":["Indie","Cantautor"],"r":["Irene","David","Carmen","Bea"],"sp":"7grmT5tV1tUKfCjPhZgW3h"},
+{"id":"verafauna16","n":"Vera Fauna","d":"2027-01-16","v":"Sala La Riviera","s":["Indie rock","Psicodelia"],"r":["Pablo","Bea","Clara","Lucía","Miguel"],"sp":"6A1ptzbr3ljSMF01esP6G4"},
+{"id":"pablopablo16","n":"pablopablo","d":"2027-01-16","v":"Teatro Circo Price","s":["Pop","R&B"],"r":["Noa","Carmen","Elena","Paula"],"sp":"4jbtfb5mOGveUu9bTYIvEZ"},
+{"id":"albertovela17","n":"Alberto Vela","d":"2027-01-17","v":"Sala El Sol","s":["Cantautor"],"r":[]},
+{"id":"lacabramecanica17","n":"La Cabra Mecánica","d":"2027-01-17","v":"Sala La Riviera","s":["Pop rock","Rumba"],"r":["Teresa","Inés","Álvaro"],"sp":"1g2kmC27Pg8fcsT3O9ecje"},
+{"id":"muse19","n":"Muse","d":"2027-01-19","v":"Movistar Arena","s":["Rock alternativo"],"r":["Sergio","Teresa","Rubén","Álvaro","Dani","Pablo","Miguel"],"sp":"12Chz98pHFMPJEknJQMWvI"},
+{"id":"thepinkstonesre20","n":"The Pink Stones + Restos","d":"2027-01-20","v":"Sala El Sol","s":["Americana","Country rock"],"r":["Clara","Jorge","Nerea"],"sp":"77xJf67Cuu7UPJgJoClESG"},
+{"id":"yeraicortes20","n":"Yerai Cortés","d":"2027-01-20","v":"Teatro Circo Price","s":["Flamenco"],"r":["Irene","Bea","Elena"],"sp":"4lozfkWdqPL69SUoFK6GFi"},
+{"id":"germansalto21","n":"Germán Salto","d":"2027-01-21","v":"Sala El Sol","s":["Power pop","Americana"],"r":["Clara","Jorge","Óscar"],"sp":"7ujKUm3M5ejAHgcYzpmCVR"},
+{"id":"guillegalvan21","n":"Guille Galván","d":"2027-01-21","v":"Condeduque","s":["Cantautor","Indie"],"r":["Marta","Carmen","Pablo"],"sp":"641rPU7K6d0SaC68pdD0on"},
+{"id":"themilkcartonki21","n":"The Milk Carton Kids","d":"2027-01-21","v":"Lula Club","s":["Folk","Americana"],"r":["Jorge","Clara","Pablo","Laura"],"sp":"7fxtWEwKKrFaykKItspdYg"},
+{"id":"axolotesmexican22","n":"Axolotes Mexicanos","d":"2027-01-22","v":"Sala Changó","s":["Indie pop","Punk pop"],"r":["Inés","Marta","Bea","Miguel","Lucía"],"sp":"31IVfzTQ5bAPL8XMrO6dVx"},
+{"id":"bulletformyvale22","n":"Bullet For My Valentine","d":"2027-01-22","v":"Palacio Vistalegre","s":["Metal","Hard rock"],"r":["Sergio","Dani","Clara"],"sp":"7iWiAD5LLKyiox2grgfmUT"},
+{"id":"carlossadness22","n":"Carlos Sadness","d":"2027-01-22","v":"Sala But","s":["Indie pop"],"r":["Pablo","Bea","Marta","Inés","Noa"],"sp":"2LCcy9CZWwZ7Vvykt8IVVq"},
+{"id":"espiritusystem22","n":"Espíritu System","d":"2027-01-22","v":"Sala Siroco","s":["Indie"],"r":[],"sp":"2CIIwhaBDB1a3ipJJc40r0"},
+{"id":"marcelocriminal22","n":"Marcelo Criminal","d":"2027-01-22","v":"Sala Wurlitzer Ballroom","s":["Indie pop","Lo-fi"],"r":["Marta","Inés","Paula","Noa","Elena"],"sp":"1SPSd5y08FaINSXacHnqVK"},
+{"id":"ponybravo22","n":"Pony Bravo","d":"2027-01-22","v":"La Sala del Movistar Arena","s":["Psicodelia","Rock"],"r":["Hugo","Pablo","Nerea","Bea"],"sp":"2e1wMFU6VpZkcLil2g7MrF"},
+{"id":"rufustfirefly22","n":"Rufus T. Firefly","d":"2027-01-22","v":"Teatro Circo Price","s":["Indie rock","Psicodelia"],"r":["Clara","Pablo","Bea","Álvaro","Lucía"],"sp":"51Hx65ymA6pNWu8cTTXET1"},
+{"id":"zahararave22","n":"Zahara Rave","d":"2027-01-22","v":"Sala Villanos","s":["Electrónica","Indie pop"],"r":["Iván","Inés","Ana","Lucía"],"sp":"7uLePkJ2f0MwEcphODfkuu"},
+{"id":"barryb23","n":"Barry B","d":"2027-01-23","v":"Movistar Arena","s":["Pop urbano","Indie"],"r":["Marta","Sara","Elena","Paula","Noa","Bea"],"sp":"1jRwxa8eTgXDOhOlbRFFFy"},
+{"id":"francescofarfa23","n":"Francesco Farfa","d":"2027-01-23","v":"Specka","s":["House","Techno"],"r":[],"sp":"1HcOeaXZwpm0uoNIW1CMEc"},
+{"id":"gazella23","n":"Gazella","d":"2027-01-23","v":"Sala Villanos","s":["Shoegaze","Indie"],"r":["Pablo","Marta","Lucía","Bea"],"sp":"1wmWQx4d3FD5M1FjIrk3wH"},
+{"id":"kariatides23","n":"Kariátides","d":"2027-01-23","v":"Sala Siroco","s":["Indie rock"],"r":[],"sp":"0szA4I8aMd3jlZPPlpMB4E"},
+{"id":"losenemigos23","n":"Los Enemigos","d":"2027-01-23","v":"Sala La Riviera","s":["Rock"],"r":["Nerea","Miguel","Pablo","Teresa","Clara"],"sp":"4uiuj3kqeIHmTH87B7VMnr"},
+{"id":"natsimons23","n":"Nat Simons","d":"2027-01-23","v":"Sala El Sol","s":["Folk rock","Americana"],"r":["Clara","Jorge","Pablo","Sergio"],"sp":"6iabh4Ty1lWNv3FLST7Dhn"},
+{"id":"renaldoclara23","n":"Renaldo & Clara","d":"2027-01-23","v":"Condeduque","s":["Indie pop"],"r":[],"sp":"29eGrPvxOuFDGOyOUi3RLq"},
+{"id":"floridablanca24","n":"Floridablanca","d":"2027-01-24","v":"Sala El Sol","s":["Indie pop"],"r":["Marta","Inés","Lucía"],"sp":"3Ri7j4vT0iYvMjMv5I3iqp"},
+{"id":"udo24","n":"U.D.O.","d":"2027-01-24","v":"Sala ReviLive","s":["Heavy metal"],"r":[],"sp":"2aWjaq32aRQo58dw0w8NM6"},
+{"id":"daigual25","n":"Da Igual","d":"2027-01-25","v":"Teatro Rialto","s":["Punk rock"],"r":["Miguel","Dani","Rubén"],"sp":"4321W7imSCftQ5Dnoq3LKe"},
+{"id":"tini26","n":"TINI","d":"2027-01-26","v":"Movistar Arena","s":["Pop latino","Urbano"],"r":["Paula","Noa","Elena","Sara"],"sp":"7vXDAI8JwjW531ouMGbfcp"},
+{"id":"juliasabate27","n":"Julia Sabaté","d":"2027-01-27","v":"Sala El Sol","s":["Pop","Cantautor"],"r":[],"sp":"31rI390sTNfG8xZmBZ0tgA"},
+{"id":"mariliamonzon27","n":"Marilia Monzón","d":"2027-01-27","v":"Sala Siroco","s":["Cantautor","Folk"],"r":["Irene","Laura","David"],"sp":"3bch3EeUoah5rDRni92X93"},
+{"id":"escandalosoxpos28","n":"Escandaloso Xpósito","d":"2027-01-28","v":"Sala El Sol","s":["Urbano","Fusión"],"r":["Noa","Alba","Irene"],"sp":"0GUmY2qAmker4cB3VnpKVf"},
+{"id":"marcoshuttle28","n":"Marco Shuttle","d":"2027-01-28","v":"Cadavra","s":["Techno"],"r":["Ana","Hugo","Iván"],"sp":"2DqPerh6whhlts8Pb0BUJi"},
+{"id":"santiagoauseron28","n":"Santiago Auserón","d":"2027-01-28","v":"Teatro Circo Price","s":["Rock","Cantautor"],"r":["Laura","Pablo","David"],"sp":"1QnWFj4XbwMBRss56Jk63W"},
+{"id":"2manydjs29","n":"2ManyDJs","d":"2027-01-29","v":"Lula Club","s":["Electrónica","Disco"],"r":["Iván","David","Ana","Lucía"],"sp":"5bppICntghQ2YaiMPjk8l3"},
+{"id":"editors29","n":"Editors","d":"2027-01-29","v":"Sala La Riviera","s":["Indie rock","Post-punk"],"r":["Bea","Nerea","Miguel","Pablo","Rubén","Clara","Lucía"],"sp":"6e9wIFWhBPHLE9bXK8gtBI"},
+{"id":"jorgepardo6tet29","n":"Jorge Pardo 6tet","d":"2027-01-29","v":"Teatro Albéniz","s":["Jazz","Flamenco"],"r":["Irene","Bea","Laura"],"sp":"3Br8ViqqEk8savmROcxWtp"},
+{"id":"losnikisdelapra29","n":"Los Nikis de la Pradera","d":"2027-01-29","v":"Sala El Sol","s":["Punk pop"],"r":["Álvaro","Marta","Óscar","Rubén"],"sp":"6arRVLZ3vn5AXkuvp9JxbS"},
+{"id":"mariarodes29","n":"Maria Rodés","d":"2027-01-29","v":"Condeduque","s":["Folk","Cantautor"],"r":["Irene","Laura","David","Carmen"],"sp":"2uCphK8yRHj9DHJmmE5Isf"},
+{"id":"pandabearsonicb29","n":"Panda Bear & Sonic Boom","d":"2027-01-29","v":"Sala Copérnico","s":["Psicodelia","Indie"],"r":["Bea","Lucía","Marta","Hugo","Pablo"],"sp":"1R84VlXnFFULOsWWV8IrCQ"},
+{"id":"photek29","n":"Photek","d":"2027-01-29","v":"Sala Villanos","s":["Drum and bass","Electrónica"],"r":["Iván","Ana","Alba"],"sp":"3hXDMlrPegHRO0zUvBsRSI"},
+{"id":"sidecars29","n":"Sidecars","d":"2027-01-29","v":"Movistar Arena","s":["Pop rock"],"r":["Álvaro","Teresa","Rubén","Carmen","Elena"],"sp":"1OxGzd3ks0V8CVWtXT1VMj"},
+{"id":"califato3430","n":"Califato ¾","d":"2027-01-30","v":"Sala La Riviera","s":["Electrónica","Flamenco fusión"],"r":["Nerea","Alba","Bea","Lucía","Irene","David"],"sp":"6APnwoSgygJU8HR7EHVSyK"},
+{"id":"carlosares30","n":"Carlos Ares","d":"2027-01-30","v":"Movistar Arena","s":["Indie","Folk"],"r":["Pablo","Lucía","Bea","Marta","Clara","Jorge"],"sp":"3eReTIjhrje1sk2hFQgwhI"},
+{"id":"elnido30","n":"El Nido","d":"2027-01-30","v":"Sala Villanos","s":["Folk"],"r":["Pablo","Clara","Laura","Jorge"],"sp":"6o6UaIWvzYLItWbkQtUbka"},
+{"id":"fitoyfitipaldis30","n":"Fito y Fitipaldis","d":"2027-01-30","v":"Teatro Circo Price","s":["Rock","Pop rock"],"r":["Álvaro","Miguel","Inés","Teresa","Dani"],"sp":"1tZ99AnqyjgrmPwLfGU5eo"},
+{"id":"hodge30","n":"Hodge","d":"2027-01-30","v":"Cadavra","s":["Techno","Electrónica"],"r":["Ana","Iván","Alba"],"sp":"2oLMqtx0PbqCXJDXs5lRvA"},
+{"id":"ktulu30","n":"Ktulu","d":"2027-01-30","v":"Sala Nazca","s":["Metal industrial"],"r":[],"sp":"3CYGxp19jhx6y9WGaMqLql"},
+{"id":"latrinidad30","n":"La Trinidad","d":"2027-01-30","v":"Sala Siroco","s":["Punk","Rock"],"r":["Miguel","Nerea","Rubén","Dani","Javi"],"sp":"15KUuOUuBqWGiInJr8dZah"},
+{"id":"yawnersprinceda30","n":"Yawners + Prince Daddy & The Hyena","d":"2027-01-30","v":"Sala El Sol","s":["Indie rock","Punk"],"r":["Clara","Marta","Óscar","Nerea","Miguel","Bea"],"sp":"5tD6FNrK7Hlxlkt4pbAliC"},
+{"id":"baloncesto31","n":"Baloncesto","d":"2027-01-31","v":"Sala El Sol","s":["Indie"],"r":[],"sp":"37KpgwJAlQfKRRwdEkv1CO"},
+{"id":"natalialacunza31","n":"Natalia Lacunza","d":"2027-01-31","v":"Sala La Riviera","s":["Pop","R&B"],"r":["Sara","Inés","Alba","Noa"],"sp":"3Zs59sqZJ6fWQqWbRC8bOP"},
+{"id":"lapantera01","n":"La Pantera","d":"2027-02-01","v":"Movistar Arena","s":["Urbano"],"r":["Sara","Noa","Alba"],"sp":"0IEzMvarfVycBJAXjjEZOL"}
+];
+// Personas inventadas. n=nombre, a=artistas, v=salas, s=estilos, b=frase
+const PEOPLE=[
+{"n":"Laura","a":["Silvia Pérez Cruz","Yussef Dayes","Nubya Garcia","The Sadies","Calexico"],"v":["Café Berlín","Teatro Pavón","Sala Villanos"],"s":["Jazz","Soul","Folk","Americana"],"b":"Jazz, soul y directos donde se escucha bien."},
+{"n":"Miguel","a":["Bad Religion","Boikot","Ramones","Fito y Fitipaldis","Marea"],"v":["Sala Mon Live","Fotomatón Bar","Sala La Riviera"],"s":["Punk","Hardcore","Rock and roll"],"b":"Si hay pogo, allí estoy."},
+{"n":"Ana","a":["Kaytranada","Bonobo","Overmono","Floating Points","Fred again.."],"v":["Fabrik","Mondo Disko","Sala Villanos"],"s":["Techno","House","Electro"],"b":"Clubs pequeños y sesiones largas."},
+{"n":"David","a":["Fred again..","Kaytranada","Romare","Lubiana","Jorge Drexler"],"v":["Fabrik","Mondo Disko","Café Central"],"s":["House","Disco","Funk","Soul"],"b":"Groove, funk y todo lo que se baile."},
+{"n":"Marta","a":["Viva Suecia","Carolina Durante","Big Thief","Chiara Oliver","Mónica Naranjo"],"v":["Sala El Sol","Café Berlín","Teatro Eslava"],"s":["Indie pop","Indie rock","Pop"],"b":"Indie de aquí y algún concierto grande al año."},
+{"n":"Pablo","a":["Lori Meyers","Carolina Durante","Sidonie","Wilco","Big Thief"],"v":["Sala La Riviera","Sala Villanos","Sala But"],"s":["Indie rock","Indie pop","Folk","Americana"],"b":"Salas pequeñas y grupos que aún no conoce nadie."},
+{"n":"Elena","a":["Mónica Naranjo","Rosalía","Hombres G","Camarón","Rocío Márquez"],"v":["Movistar Arena","Palacio Vistalegre","Teatro Eslava"],"s":["Pop","Flamenco"],"b":"Pop sin complejos y mucho flamenco nuevo."},
+{"n":"Sara","a":["Cazzu","Yung Beef","Bad Gyal","Bad Bunny","Quevedo"],"v":["Palacio Vistalegre","Sala La Riviera","Movistar Arena"],"s":["Trap","Rap","R&B","Reggaetón"],"b":"Trap, rap y R&B. Primera fila siempre."},
+{"n":"Noa","a":["Bad Bunny","Cazzu","Rels B","Mónica Naranjo","Hombres G"],"v":["Sala But","Sala La Riviera","Palacio Vistalegre"],"s":["Reggaetón","Trap","Pop"],"b":"Lo que suena ahora, en directo."},
+{"n":"Irene","a":["Jorge Drexler","Silvia Pérez Cruz","Lubiana","La Plazuela","Rosalía"],"v":["Bogui Jazz","Sala Clamores","Café Berlín"],"s":["Cantautor","Flamenco","Jazz","Soul"],"b":"Voces que ponen la piel de gallina."},
+{"n":"Dani","a":["Barón Rojo","Iron Maiden","Leño","Extremoduro","Marea"],"v":["Movistar Arena","Sala Galileo Galilei","Sala Mon Live"],"s":["Metal","Rock clásico"],"b":"Rock de toda la vida, y que no pare."},
+{"n":"Hugo","a":["Bauhaus","Clan of Xymox","Covenant","Jamie xx","Fred again.."],"v":["Fotomatón Bar","Sala Wurlitzer Ballroom","Sala Mon Live"],"s":["Dark wave","Post-punk","Electro","Techno"],"b":"Música oscura y clubs a medianoche."},
+{"n":"Clara","a":["The War on Drugs","The Sadies","Wilco","Vetusta Morla","Arctic Monkeys"],"v":["Sala El Sol","Sala Villanos","Café Berlín"],"s":["Americana","Folk","Indie rock"],"b":"Americana, folk y carretera."},
+{"n":"Lucía","a":["Viva Suecia","Arctic Monkeys","Lori Meyers","Romare","Peggy Gou"],"v":["Sala La Riviera","Sala Copérnico","Mondo Disko"],"s":["Indie rock","Indie pop","House","Disco"],"b":"Del indie a la pista sin cambiar de noche."},
+{"n":"Javi","a":["Ska-P","Bad Religion","IDLES","Ramones","Desakato"],"v":["Sala Galileo Galilei","Fotomatón Bar","Sala Mon Live"],"s":["Punk","Hardcore"],"b":"Hardcore, ska y salas que huelen a cerveza."},
+{"n":"Paula","a":["Chiara Oliver","Dua Lipa","Rosalía","Mónica Naranjo","Amaral"],"v":["Movistar Arena","Palacio Vistalegre","Teatro Eslava"],"s":["Pop","Pop rock"],"b":"Me sé todas las letras."},
+{"n":"Álvaro","a":["The Jam","Los Nikis","The Who","Fito y Fitipaldis","Metallica"],"v":["Sala Wurlitzer Ballroom","Sala Nazca","Movistar Arena"],"s":["Power pop","Garage","Rock clásico"],"b":"Parkas, Vespas y guitarras de los sesenta."},
+{"n":"Nerea","a":["Manu Chao","Los Fabulosos Cadillacs","Calle 13","Metallica","Héroes del Silencio"],"v":["Sala La Riviera","Sala Mon Live","Sala Galileo Galilei"],"s":["Mestizaje","Cumbia","Rock clásico"],"b":"Rock latino y mucho bailar."},
+{"n":"Sergio","a":["Miguel Ríos","Metallica","Héroes del Silencio","Combichrist","Clan of Xymox"],"v":["Sala But","Movistar Arena","Sala Nazca"],"s":["Metal","Electro","Dark wave"],"b":"Metal y todo lo que suene fuerte."},
+{"n":"Carmen","a":["Yussef Dayes","Jorge Drexler","Lubiana","Hombres G","Mónica Naranjo"],"v":["Café Central","Café Berlín","Movistar Arena"],"s":["Soul","Cantautor","Jazz"],"b":"Cantautores, soul y algún homenaje."},
+{"n":"Iván","a":["Romare","Caribou","Bonobo","Overmono","Jamie xx"],"v":["The Bassement","Sala Villanos","Lula Club"],"s":["House","Disco","Techno"],"b":"House y disco para el fin de semana."},
+{"n":"Bea","a":["The Strokes","Love of Lesbian","Fontaines D.C.","Rocío Márquez","Rosalía"],"v":["Sala But","Sala La Riviera","Teatro Eslava"],"s":["Indie rock","Post-punk","Flamenco"],"b":"Busco directos que mezclen estilos."},
+{"n":"Rubén","a":["Catupecu Machu","Calle 13","Bunbury","Gatillazo","IDLES"],"v":["Movistar Arena","Live Las Ventas","Sala Mon Live"],"s":["Cumbia","Mestizaje","Punk"],"b":"Ska, cumbia y fiesta."},
+{"n":"Alba","a":["Rels B","Bad Gyal","Duki","Bonobo","Romare"],"v":["Palacio Vistalegre","Sala La Riviera","Fabrik"],"s":["R&B","Trap","House"],"b":"R&B de noche, electrónica de madrugada."},
+{"n":"Jorge","a":["Wilco","The Sadies","Kurt Vile","Erykah Badu","Lubiana"],"v":["Sala El Sol","Sala Villanos","Café Berlín"],"s":["Folk","Americana","Blues","Soul"],"b":"Bluegrass, folk y músicos de verdad."},
+{"n":"Inés","a":["Amaral","Mónica Naranjo","Chiara Oliver","Viva Suecia","Fontaines D.C."],"v":["Sala La Riviera","Teatro Eslava","Café Berlín"],"s":["Indie pop","Pop rock"],"b":"Pop con buenas canciones."},
+{"n":"Óscar","a":["Los Brincos","Los Flechazos","The Jam","Talco","Bad Religion"],"v":["Sala El Sol","Sala Wurlitzer Ballroom","Sala Galileo Galilei"],"s":["Garage","Punk","Power pop"],"b":"Garaje, punk y salas pequeñas."},
+{"n":"Teresa","a":["Barón Rojo","Miguel Ríos","Metallica","Yussef Dayes","Nubya Garcia"],"v":["Sala La Riviera","Movistar Arena","Bogui Jazz"],"s":["Rock clásico","Metal","Jazz"],"b":"Clásicos que siguen dando guerra."}
+];
+const ARTISTS=["Vetusta Morla","Love of Lesbian","Izal","Lori Meyers","Sidonie","Supersubmarina","Viva Suecia","Arde Bogotá","Carolina Durante","Rufus T. Firefly","Triángulo de Amor Bizarro","Los Planetas","Lagartija Nick","Niño de Elche","Zahara","Rigoberta Bandini","Amaral","La Oreja de Van Gogh","Mecano","Héroes del Silencio","Bunbury","Extremoduro","Robe","Marea","Fito y Fitipaldis","Platero y Tú","Barricada","Leño","Rosendo","Barón Rojo","Obús","Medina Azahara","Ska-P","Boikot","Los Suaves","Siniestro Total","Gatillazo","La Polla Records","Desakato","Berri Txarrak","Los Chikos del Maíz","SFDK","Violadores del Verso","Kase.O","Nach","Mala Rodríguez","C. Tangana","Rosalía","Bad Gyal","Quevedo","Saiko","Rels B","Yung Beef","Bad Bunny","Karol G","Rauw Alejandro","J Balvin","Myke Towers","Duki","Cazzu","Bizarrap","Nathy Peluso","Trueno","Tini","María Becerra","Lola Índigo","Aitana","Ana Mena","Pablo Alborán","Alejandro Sanz","Joaquín Sabina","Serrat","Ismael Serrano","Jorge Drexler","Silvia Pérez Cruz","Rocío Márquez","María José Llergo","Califato ¾","Camarón de la Isla","Paco de Lucía","Estrella Morente","Enrique Morente","Kiko Veneno","Los Delinqüentes","Muchachito Bombo Infierno","Estopa","Melendi","Manu Chao","Mano Negra","Café Tacvba","Soda Stereo","Gustavo Cerati","Los Fabulosos Cadillacs","Catupecu Machu","Calle 13","Residente","Natalia Lafourcade","Mon Laferte","Julieta Venegas","Zoé","Hombres G","Los Secretos","Nacha Pop","Radio Futura","Alaska y Dinarama","Fangoria","Los Nikis","Brighton 64","Los Flechazos","Los Brincos","Miguel Ríos","Víctor Manuel","Mónica Naranjo","Raphael","Rocío Jurado","Lola Flores","Iván Ferreiro","Los Piratas","Xoel López","Russian Red","Christina Rosenvinge","Delafé","La Casa Azul","Dorian","Second","León Benavente","Nacho Vegas","Mujeres","Biznaga","Hinds","Ginebras","Cupido","Shinova","Morgan","Rodrigo Cuevas","Guitarricadelafuente","Alizzz","Delaossa","Recycled J","Hoke","Natos y Waor","Ayax y Prok","Beret","Dellafuente","Juancho Marqués","Sen Senra","Judeline","Ralphie Choo","Rusowsky","Mushkaa","Samurai","Lia Kali","Funzo","Abhir","L'haine","Saramalacara","Chiara Oliver","Freya Skye","Taemin","Radiohead","Arctic Monkeys","The Strokes","The Smiths","The Cure","Depeche Mode","New Order","Joy Division","Pixies","Sonic Youth","Nirvana","Pearl Jam","Foo Fighters","Queens of the Stone Age","Red Hot Chili Peppers","Muse","Coldplay","Oasis","Blur","Pulp","Suede","Arcade Fire","LCD Soundsystem","Interpol","The National","The War on Drugs","Wilco","Big Thief","Phoebe Bridgers","Fontaines D.C.","IDLES","Black Midi","Black Country, New Road","Wet Leg","Turnstile","Viagra Boys","The Black Keys","The White Stripes","Jack White","Tame Impala","Khruangbin","Parcels","Jungle","Glass Animals","Bon Iver","Fleet Foxes","Sufjan Stevens","Beach House","Mac DeMarco","King Gizzard & The Lizard Wizard","Angel Olsen","Kurt Vile","Calexico","Neil Young","Bruce Springsteen","Bob Dylan","Leonard Cohen","David Bowie","Prince","Queen","The Beatles","The Rolling Stones","The Who","Pink Floyd","Led Zeppelin","AC/DC","Metallica","Iron Maiden","Judas Priest","Slayer","Megadeth","Black Sabbath","Ghost","Gojira","Rammstein","Nine Inch Nails","Combichrist","Covenant","Bauhaus","Siouxsie and the Banshees","Ramones","The Clash","Sex Pistols","Bad Religion","Green Day","The Offspring","Rancid","Talco","Papa Roach","Linkin Park","System of a Down","Rage Against the Machine","Daft Punk","Justice","Cassius","Air","Massive Attack","Portishead","Björk","Aphex Twin","Four Tet","Floating Points","Caribou","Bonobo","Jamie xx","Fred again..","Overmono","Peggy Gou","Charlotte de Witte","Amelie Lens","Nina Kraviz","Richie Hawtin","Carl Cox","Solomun","Black Coffee","Kaytranada","Disclosure","Romare","Partiboi69","Francesco Del Garda","Moderat","Paul Kalkbrenner","Jon Hopkins","Burial","Kraftwerk","The Chemical Brothers","Underworld","Moby","Kendrick Lamar","Tyler, The Creator","Frank Ocean","SZA","Beyoncé","Rihanna","Drake","Travis Scott","Kanye West","Childish Gambino","Anderson .Paak","Little Simz","Erykah Badu","D'Angelo","Lauryn Hill","Amy Winehouse","Michael Kiwanuka","Jamie Woon","Lubiana","Yussef Dayes","Nubya Garcia","Kamasi Washington","Snarky Puppy","Thundercat","Hiatus Kaiyote","Moonshine Wagon","The Sadies","The Sheepdogs","Briga","Dua Lipa","Taylor Swift","Billie Eilish","Olivia Rodrigo","Harry Styles","Lana Del Rey","Lorde","Charli XCX","Chappell Roan","Sabrina Carpenter","Ed Sheeran","Adele","The Weeknd","Bruno Mars","Lady Gaga","Madonna","Kylie Minogue","Robyn","Christine and the Queens","Stromae","Angèle","Måneskin","Franco Battiato","Hatsune Miku","Camarón","La Plazuela","Clan of Xymox","The Jam"];
+const FIVE=['Marta','Pablo','Lucía','Hugo','Irene']; // aquí irán las 5 personas reales
+const SG={'Pop e indie':['Pop','Indie pop','Indie rock','Electropop','Synthpop','Power pop','Shoegaze'],
+'Rock':['Rock','Pop rock','Rock clásico','Rock and roll','Rockabilly','Garage','Grunge','Psicodelia','Rock progresivo','Surf rock'],
+'Heavy, metal y punk':['Heavy','Hard rock','Metal','Punk','Post-punk','Hardcore','Ska','Stoner','Gótico'],
+'Folk y raíces':['Folk','Folk rock','Americana','Country','Música celta','Fado'],
+'Cantautor y flamenco':['Cantautor','Flamenco','Flamenco fusión','Rumba'],
+'Jazz, soul y blues':['Jazz','Blues','Soul','Funk','Swing','Gospel'],
+'Latino, reggae y del mundo':['Salsa','Cumbia','Bachata','Merengue','Bossa nova','Pop latino','Reggae','Afrobeat','Mestizaje','Bolero','Tango'],
+'Rap y urbano':['Rap','Hip hop','Trap','Drill','Urbano','Reggaetón','R&B'],
+'Electrónica':['Electrónica','Techno','House','Disco','Electro','Trance','Drum and bass','Ambient','Dark wave','Dubstep','Industrial'],
+'Underground y experimental':['Underground','Experimental','Lo-fi'],
+'Clásica y new age':['Clásica','New age']};
+const VENUES=['Sala El Sol','Sala Siroco','Sala Wurlitzer Ballroom','Sala Villanos','Sala La Riviera','Sala But','Sala Copérnico','Café Berlín','Sala Clamores','Café La Palma','Mondo Disko','Movistar Arena'];
+const STEPS=['artists','concerts','styles','venues','people','name'],ME='Tú',KEY='liveradar-v8',COLS=['mostaza','tostado','coral','turquesa','rosa','azul'];
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+const iso=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
+const day=s=>new Date(s+'T12:00:00');
+const plus=(s,n)=>{const d=day(s);d.setDate(d.getDate()+n);return iso(d)};
+const today=()=>iso(new Date());
+const fmt=(s,o)=>day(s).toLocaleDateString('es-ES',o);
+const person=n=>PEOPLE.find(p=>p.n===n);
+const I={radar:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><path d="M12 12l6-6"/>',heart:'<path d="M12 20.5 4.4 13a5 5 0 0 1 7.1-7l.5.5.5-.5a5 5 0 0 1 7.1 7Z"/>',save:'<path d="M6 3h12v18l-6-4.5L6 21Z"/>',play:'<path d="M7 4.5v15l12-7.5Z"/>',bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4ZM10 21h4"/>',x:'<path d="M6 6l12 12M18 6 6 18"/>',back:'<path d="M15 5l-7 7 7 7"/>',ticket:'<path d="M3 7h18v3.5a1.5 1.5 0 0 0 0 3V17H3v-3.5a1.5 1.5 0 0 0 0-3ZM14 7v10"/>',people:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-4 2.7-6.5 6.5-6.5s6.5 2.5 6.5 6.5M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14c2.2.9 3.5 3 3.5 6"/>'};
+const ic=(n,f)=>`<svg class="i ${f?'fill':''}" viewBox="0 0 24 24" aria-hidden="true">${I[n]}</svg>`;
+
+const fresh=()=>({done:false,artists:[],concerts:[],styles:[],venues:[],follow:[...FIVE],name:'',email:'',rec:[],save:[],added:[],news:[],seen:true,step:null});
+if(location.hash==='#reiniciar'){try{localStorage.removeItem(KEY);localStorage.removeItem(KEY+'-intro')}catch{}history.replaceState(null,'',location.pathname)}
+let S=fresh();try{S={...S,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch{}
+let col='mostaza';try{col=localStorage.getItem(KEY+'-col')||col}catch{}
+if(COLS.includes(location.hash.slice(1)))col=location.hash.slice(1);
+let moreP=false,open=false,mode='you',sel=null,wide=false,tab='home',tq='',filter='all',limit=20,last=null,tt;
+const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+const toast=m=>{$('#toast').textContent=m;clearTimeout(tt);tt=setTimeout(()=>$('#toast').textContent='',3200)};
+
+// --- datos calculados ---
+const all=()=>[...EVENTS,...S.added].filter(e=>e.d>=today()&&e.d<=plus(today(),42));
+const who=e=>[...e.r,...S.news.filter(x=>x.id===e.id).map(x=>x.n)];
+const common=p=>{const m=(a,b)=>a.filter(x=>b.some(y=>norm(x)===norm(y)));return {a:m(p.a,[...S.artists,...S.concerts]),s:m(p.s,S.styles),v:m(p.v,S.venues)}};
+const near=n=>{const p=person(n);if(!p)return 0;const c=common(p);return c.a.length*3+c.s.length+c.v.length};
+const order=e=>who(e).filter(n=>n!==ME).sort((a,b)=>S.follow.includes(b)-S.follow.includes(a)||near(b)-near(a));
+const shared=n=>{const p=person(n),c=p&&common(p);if(!c)return '';return c.a.length?`también le gusta ${c.a[0]}`:c.s.length?`también le va el ${c.s[0].toLowerCase()}`:c.v.length?`también va a ${c.v[0].replace(/^Sala /,'')}`:''};
+const liked=()=>[...S.artists,...S.concerts];
+// Se compara por palabras enteras: «rap» no es «trap», ni «reggae» es «reggaetón»
+const alike=(x,y)=>{const a=norm(x).split(' '),b=norm(y).split(' ');return a.every(w=>b.includes(w))||b.every(w=>a.includes(w))};
+const styleHit=e=>e.s.some(x=>S.styles.some(y=>alike(x,y)))?1:0;
+// Familias de estilos: «Sorpréndeme» exige que no compartan ninguna
+const fams=L=>Object.keys(SG).filter(k=>L.some(x=>SG[k].some(y=>alike(x,y))));
+const far=e=>{const m=Object.keys(SG).filter(k=>SG[k].some(y=>S.styles.includes(y)));return !hit(e)&&!fams(e.s).some(k=>m.includes(k))};
+const artistHit=e=>liked().some(a=>norm(e.n).includes(norm(a)))?1:0;
+const ppl=e=>order(e);
+const hit=e=>!S.done||artistHit(e)||styleHit(e);
+const best=e=>Math.max(0,...ppl(e).map(near));
+// Afinidad: tu artista pesa más que tu estilo, y tu estilo más que quién lo recomienda
+const score=e=>artistHit(e)*8+styleHit(e)*3+ppl(e).reduce((t,n)=>t+(S.follow.includes(n)?1.5:0)+Math.min(near(n),4)*.4,0);
+// Qué tiene en común contigo quien lo recomienda: artista, y si no, estilo o sala
+const reason=o=>{const one=o.length<2?'Lo recomienda':'Lo recomiendan';if(!S.done)return one;
+ for(const [k,f] of [['a',x=>[`que escucha ${x}, como tú`]],['s',x=>[`a quien le va el ${x.toLowerCase()}, como a ti`]],['v',x=>[`que va a ${x.replace(/^Sala /,'')}, como tú`]]]){const c={};o.forEach(n=>{const p=person(n);p&&common(p)[k].forEach(x=>c[x]=(c[x]||0)+1)});const t=Object.entries(c).sort((a,b)=>b[1]-a[1])[0];if(t)return `Lo recomienda ${t[1]>1?'gente':'alguien'} ${esc(f(t[0])[0])}`}
+ return one};
+// Hasta 4 personas con su icono y su nombre, y un círculo con cuántas más; cada una abre su perfil
+const why=e=>{const o=order(e);if(!o.length){const mine=S.rec.includes(e.id),t=!mine&&S.done&&(liked().find(a=>norm(e.n).includes(norm(a)))||S.styles.find(y=>e.s.some(x=>alike(x,y))));
+  return `<div class="why one">${mine?av(S.name||'T'):`<span class="rad">${ic('radar')}</span>`}<div>${mine?'Lo recomiendas tú':`Sugerencia de LiveRadar<small>${t?`Porque te gusta: ${esc(t)}`:'Aún no lo recomienda nadie'}</small>`}</div></div>`}
+ const m=o.length-4;
+ return `<div class="why"><p>${reason(o)}</p><div class="ppl">${o.slice(0,4).map(n=>`<button data-a="person" data-v="${esc(n)}" aria-label="Ver el perfil de ${esc(n)}">${av(n)}<span>${esc(n)}</span></button>`).join('')}${m>0?`<button data-a="event" data-v="${e.id}" aria-label="Ver ${m} más"><span class="av plus">+${m}</span><span>más</span></button>`:''}</div></div>`};
+const COL=['#c42a52','#1a1a4b','#0f6f64','#a34508','#6b3fa0','#4a4f5c'];
+const av=(n,s)=>{let h=0;for(const c of n)h=h*31+c.charCodeAt(0)>>>0;return `<span class="av" style="--c:${COL[h%6]}${s?`;--s:${s}px`:''}" aria-hidden="true">${esc(n.slice(0,1))}</span>`};
+// Enlace directo a la ficha del artista (e.sp). Los enlaces de búsqueda no sirven en el móvil: solo abren Spotify. Sin ficha segura, no hay botón
+const listen=e=>e.sp&&'https://open.spotify.com/artist/'+e.sp;
+
+const recB=e=>{const y=S.rec.includes(e.id);return `<button class="rec ${y?'on':''}" data-a="rec" data-v="${e.id}" aria-pressed="${y}">${ic('heart',1)}${y?'Recomendado':'Lo recomiendo'}</button>`};
+const saveB=e=>{const y=S.save.includes(e.id);return `<button class="rec ${y?'on':''}" data-a="save" data-v="${e.id}" aria-pressed="${y}">${ic('save',1)}Me interesa</button>`};
+
+// --- pantallas ---
+const card=e=>{const n=esc(e.n);
+ return `<article class="card"><button class="open" data-a="event" data-v="${e.id}"><span class="date">${fmt(e.d,{weekday:'short'})}<b>${day(e.d).getDate()}</b>${fmt(e.d,{month:'short'})}</span><span class="body"><h3>${n}</h3><span class="soft">${esc(e.v)} · ${esc(e.s[0]||'')}</span></span></button>
+ ${why(e)}
+ <div class="acts">${recB(e)}${saveB(e)}${listen(e)?`<a class="mini" href="${listen(e)}" target="_blank" rel="noopener" aria-label="Escuchar a ${n} en Spotify" title="Escuchar">${ic('play')}</a>`:''}</div></article>`};
+
+const topbar=()=>`<header class="top"><div class="logo" aria-label="liveradar">l<span>ı</span>veradar</div>${S.done?`<button class="ic" data-a="bell" aria-label="Avisos${S.seen?'':', hay una recomendación nueva'}">${ic('bell')}${S.seen?'':'<i class="dot"></i>'}</button><button class="ic" data-a="me" aria-label="Mi perfil">${av(S.name||'T',36)}</button>`:''}</header>`;
+const MODES={all:['Todos',-122,'Todo lo que hay, por fecha.'],you:['Para ti',-58,'Lo que encaja con tus gustos.'],mine:['Mi gente',58,'Solo lo que recomienda la gente que sigues.'],wild:['Sorpréndeme',122,'Estilos que no son los tuyos.']};
+const amp=()=>{const b=(k,c)=>`<button class="${c} ${mode===k?'on':''}" data-a="mode" data-v="${k}" aria-pressed="${mode===k}">${MODES[k][0]}</button>`;
+ return `<section class="amp" aria-label="Qué conciertos ver"><div class="sel">${b('you','l')}<button class="knob" data-a="turn" aria-label="Girar el mando. Ahora: ${MODES[mode][0]}" style="--turn:${MODES[mode][1]}deg"><i></i></button>${b('mine','')}${b('all','l')}${b('wild','')}</div><p>${MODES[mode][2]}</p></section>`};
+// Calor de un día = conciertos recomendados por alguien que encajan contigo (sin perfil: recomendados por alguien)
+const warm=d=>all().filter(e=>e.d===d&&ppl(e).length&&hit(e)).length;
+const span=()=>{const t=today(),w=day(t).getDay()||7;return filter==='week'?[t,plus(t,6)]:[plus(t,w>5?0:5-w),plus(t,7-w)]};
+const heat=()=>{const [a,b]=span(),t=today(),end=plus(t,42),lastDay=all().map(e=>e.d).sort().pop()||t,w0=day(t).getDay()||7,D=[];
+ for(let d=wide?plus(t,1-w0):a,n=0;wide?plus(t,1-w0+n-(n%7))<=lastDay:d<=b;d=plus(d,1),n++)D.push(d);
+ const cell=d=>{const n=warm(d),l=n>5?5:n>3?4:n,off=d<t||d>end,tot=all().filter(e=>e.d===d).length;return `<button class="day ${l?'h'+l:''} ${l>2?'hot':''} ${sel===d?'on':''}" data-a="day" data-v="${d}" ${off||!tot?'disabled':''} aria-pressed="${sel===d}" aria-label="${fmt(d,{weekday:'long',day:'numeric',month:'long'})}: ${n} para ti de ${tot}"><span>${day(d).getDate()}<small>${day(d).getDate()===1||d===D[0]?fmt(d,{month:'short'}):n||''}</small></span></button>`};
+ return `<section class="heat"><header><h2>${wide?'Próximas 6 semanas':filter==='week'?'Tus próximos 7 días':'Tu finde'}</h2><button class="link" data-a="wide">${wide?'Ver menos':'Ver 6 semanas'}</button></header><div class="days" style="${wide||filter==='week'?'':`grid-template-columns:repeat(${D.length},minmax(0,1fr))`}">${D.slice(0,7).map(d=>`<span>${fmt(d,{weekday:'short'})}</span>`).join('')}${D.map(cell).join('')}</div><div class="scale"><span>Frío</span><i></i><span>Muchos ${S.done?'para ti':'recomendados'}</span></div></section>`};
+const pickMode=(L,k)=>{const date=(a,b)=>a.d.localeCompare(b.d),P=L.filter(e=>ppl(e).length||S.rec.includes(e.id));
+ if(k==='all')return [...L].sort(date);
+ if(k==='mine')return P.filter(e=>ppl(e).some(n=>S.follow.includes(n))).sort(date);
+ if(k==='wild')return P.filter(far).sort((a,b)=>best(b)-best(a)||date(a,b));
+ // Para ti: manda la gente. La app mete 1 sugerencia cada 4, y rellena si hay menos de 8
+ const H=P.filter(hit).sort((a,b)=>score(b)-score(a)||date(a,b)),Q=L.filter(e=>!ppl(e).length&&!S.rec.includes(e.id)&&hit(e)).sort((a,b)=>score(b)-score(a)||date(a,b)),R=[];
+ H.forEach((e,i)=>{R.push(e);if(i%4===3&&Q.length)R.push(Q.shift())});while(R.length<8&&Q.length)R.push(Q.shift());return R};
+const home=()=>{const cal=filter==='week'||filter==='wknd';let L=all();
+ if(cal){const [a,b]=span();L=L.filter(e=>sel?e.d===sel:wide?true:e.d>=a&&e.d<=b)}
+ const k=S.done?mode:'all',R=filter==='save'?L.filter(e=>S.save.includes(e.id)).sort((a,b)=>a.d.localeCompare(b.d)):pickMode(L,k);
+ const title=filter==='save'?'Me interesan':sel&&cal?cap(fmt(sel,{weekday:'long',day:'numeric',month:'long'})):!S.done?'Próximos conciertos en Madrid':{you:'Te pueden gustar',mine:'Lo que recomienda tu gente',wild:'Fuera de lo tuyo',all:'Todos los conciertos'}[k];
+ const chip=(k,l)=>`<button class="chip ${filter===k?'on':''}" data-a="filter" data-v="${k}" aria-pressed="${filter===k}">${l}</button>`;
+ const none=filter==='save'?`<h3>Aún no has guardado ninguno</h3><p class="soft">Pulsa «Me interesa» en cualquier concierto y lo tendrás aquí.</p>`:L.length?`<h3>Nada con el mando en «${MODES[k][0]}»</h3><p class="soft">Hay ${L.length} en esas fechas.</p><button class="link" data-a="mode" data-v="all">Ver todos</button>`:`<h3>No hay conciertos en esas fechas</h3><p class="soft">Mira las próximas 6 semanas en el calendario.</p>`;
+ return `<div class="wrap">${topbar()}
+ ${S.done?'':`<section class="hi"><h1>El boca a boca de los conciertos</h1><p>Descubre grupos que te van a gustar, recomendados por gente con tu mismo gusto.</p><button class="btn" data-a="start">Crear mi perfil en 2 minutos</button></section>`}
+ <div class="chips">${chip('all','Cualquier día')}${chip('week','7 días')}${chip('wknd','Este finde')}${chip('save','Me interesan')}</div>
+ ${cal?heat():''}
+ <div class="ttl"><h2 class="sec">${title}</h2>${S.done&&filter!=='save'?`<button class="dial" data-a="dial" aria-expanded="${open}" aria-label="Cambiar qué ves. Ahora: ${MODES[k][0]}"><i style="--turn:${MODES[k][1]}deg"></i>${open?'Cerrar':MODES[k][0]}</button>`:''}</div>${S.done&&filter!=='save'&&open?amp():''}${R.length?`<div class="list">${R.slice(0,limit).map(card).join('')}</div>`:`<div class="none">${none}</div>`}
+ ${R.length>limit?`<button class="btn alt more" data-a="more">Ver más conciertos</button>`:''}
+ <footer class="foot"><button class="link" data-a="add">¿Falta un concierto? Añádelo</button><button class="link" data-a="reset">Empezar desde el principio, con la intro</button><p class="soft">Maqueta: conciertos reales de agendas públicas; confírmalos antes de comprar. Personas y recomendaciones inventadas.</p></footer></div>`};
+
+const row=(n,extra)=>{const f=S.follow.includes(n),p=person(n);return `<div class="p"><button class="who" data-a="person" data-v="${esc(n)}">${av(n,42)}<span><b>${esc(n)}</b><small>${esc(extra||(p?'Le gustan '+p.a.slice(0,2).join(' y '):''))}</small></span></button>${p?`<button class="fol ${f?'on':''}" data-a="follow" data-v="${esc(n)}" aria-pressed="${f}">${f?'Siguiendo':'Seguir'}</button>`:''}</div>`};
+// Gente: buscar, ver perfiles y seguir
+const nextRec=n=>all().filter(e=>who(e).includes(n)).sort((a,b)=>a.d.localeCompare(b.d))[0];
+const line=n=>{const c=S.done&&shared(n);if(c)return cap(c);const e=nextRec(n);return e?`Recomienda ${e.n}`:''};
+// Afinidad con una persona: cada grupo en común vale 3 y cada estilo 1. Se enseñan las coincidencias, no un porcentaje
+const twin=n=>{const p=person(n),c=p&&S.done?common(p):{a:[],s:[]};return {n,a:c.a,s:c.s,k:c.a.length*3+c.s.length}};
+const plural=(n,a,b)=>n?`${n} ${n>1?b:a}`:'';
+const inCommon=t=>[plural(t.a.length,'grupo','grupos'),plural(t.s.length,'estilo','estilos')].filter(Boolean).join(' y ')+' en común';
+const match=t=>`<div class="mt">${row(t.n,inCommon(t))}<div class="cm">${t.a.map(x=>`<b>${esc(x)}</b>`).join('')}${t.s.map(x=>`<span>${esc(x)}</span>`).join('')}</div></div>`;
+const peopleList=()=>{const k=norm(tq),L=PEOPLE.filter(p=>norm(p.n).includes(k)||(k.length>2&&[...p.a,...p.s].some(a=>norm(a).includes(k)))).map(p=>twin(p.n)).sort((a,b)=>b.k-a.k||a.n.localeCompare(b.n,'es'));
+ const box=(t,sub,l,f)=>l.length?`<section><h2 class="sec">${t}</h2>${sub?`<p style="margin:-6px 0 12px">${sub}</p>`:''}<div class="box">${l.map(f).join('')}</div></section>`:'';
+ const plain=t=>row(t.n,line(t.n));
+ if(!L.length)return `<div class="none"><h3>No encontramos a nadie</h3><p class="soft">Prueba con otro nombre, un grupo o un estilo.</p></div>`;
+ if(!S.done)return `<div class="none" style="margin-top:16px"><h3>¿Quién escucha lo mismo que tú?</h3><p class="soft" style="margin:6px 0 14px">Dinos tus grupos y estilos y te presentamos a quien coincide contigo.</p><button class="btn" data-a="start">Crear mi perfil</button></div>`+box('Quién recomienda','',L,plain);
+ if(k)return box('Resultados','',L,t=>t.k?match(t):plain(t));
+ const F=L.filter(t=>S.follow.includes(t.n)),N=L.filter(t=>!S.follow.includes(t.n)),T=N.filter(t=>t.a.length||t.s.length>1),top=T.slice(0,moreP?99:5),rest=N.filter(t=>!T.includes(t));
+ return (T.length?box('Se parecen a ti','Coinciden contigo en grupos y estilos. Los que más, primero.',top,match)+(T.length>top.length?`<button class="btn alt more" data-a="moreP">Ver ${T.length-top.length} más</button>`:''):`<div class="none" style="margin-top:16px"><h3>Aún no hay nadie que se te parezca</h3><p class="soft" style="margin:6px 0 14px">Añade más grupos o estilos a tu perfil.</p><button class="btn" data-a="edit">Cambiar mis gustos</button></div>`)
+ +box(`Sigues a ${F.length}`,'',F,t=>t.k?row(t.n,inCommon(t)):plain(t))+box('Más gente','',rest,plain)};
+const peoplePage=()=>`<div class="wrap">${topbar()}<h1 class="page">Gente</h1><input class="in" id="pq" type="search" value="${esc(tq)}" placeholder="Busca por nombre, grupo o estilo" aria-label="Buscar gente" autocomplete="off"><div id="plist">${peopleList()}</div><footer class="foot"><p class="soft">Maqueta: todas estas personas son inventadas.</p></footer></div>`;
+const navbar=()=>`<nav class="nav" aria-label="Secciones">${[['home','ticket','Conciertos'],['people','people','Gente']].map(([k,i,l])=>`<button class="${tab===k?'on':''}" data-a="tab" data-v="${k}" ${tab===k?'aria-current="page"':''}>${ic(i)}${l}</button>`).join('')}</nav>`;
+const cap=s=>s?s[0].toUpperCase()+s.slice(1):'';
+const head=(t,sub)=>`<header><div><h2>${esc(t)}</h2>${sub?`<p class="soft">${sub}</p>`:''}</div><button class="x" data-a="close" aria-label="Cerrar">${ic('x')}</button></header>`;
+const mini=e=>`<button class="p" style="width:100%" data-a="event" data-v="${e.id}"><span class="who"><span><b>${esc(e.n)}</b><small>${fmt(e.d,{weekday:'short',day:'numeric',month:'short'})} · ${esc(e.v)}</small></span></span></button>`;
+const find=id=>[...EVENTS,...S.added].find(e=>e.id===id);
+const SHEET={
+ event(id){const e=find(id),r=S.rec.includes(id),s=S.save.includes(id),o=order(e);return `<div class="sh">${head(e.n,`${cap(fmt(e.d,{weekday:'long',day:'numeric',month:'long'}))}<br>${esc(e.v)} · ${esc(e.s.join(', '))}`)}
+ ${listen(e)?`<a class="btn wide" href="${listen(e)}" target="_blank" rel="noopener">${ic('play')}Escuchar en Spotify</a>`:''}
+ <div class="acts" style="margin:0">${recB(e)}${saveB(e)}</div>
+ <section><h3 style="margin-bottom:10px">${o.length?'Quién lo recomienda':'Aún no lo recomienda nadie más'}</h3>${o.map(n=>row(n,S.done?cap(shared(n)):'')).join('')}</section></div>`},
+ person(n){const p=person(n),L=all().filter(e=>who(e).includes(n)).sort((a,b)=>a.d.localeCompare(b.d)),f=S.follow.includes(n);return `<div class="sh">${head(n,esc(p.b))}<button class="btn wide ${f?'alt':''}" data-a="follow" data-v="${esc(n)}">${f?'Dejar de seguir':'Seguir a '+esc(n)}</button>${(t=>t.k?`<p><b>${inCommon(t)}</b> contigo, en oscuro.</p>`:'')(twin(n))}${[['Grupos',p.a,'a'],['Estilos',p.s,'s']].map(([l,A,z])=>{const c=twin(n)[z];return `<section><h3 style="margin-bottom:10px">${l}</h3><div class="tags">${[...A].sort((x,y)=>c.includes(y)-c.includes(x)).map(a=>`<span class="tag ${c.includes(a)?'on':''}">${esc(a)}</span>`).join('')}</div></section>`}).join('')}<section><h3 style="margin-bottom:10px">Recomienda</h3>${L.map(mini).join('')||'<p class="soft">Nada en las próximas semanas.</p>'}</section></div>`},
+ bell(){const N=S.news.map(x=>({...x,e:find(x.id)})).filter(x=>x.e).reverse();return `<div class="sh">${head('Avisos','Solo de gente que sigues, y como mucho uno al día.')}${N.map(x=>`<div>${mini({...x.e,n:`${x.n} recomienda ${x.e.n}`})}</div>`).join('')||'<p>Todavía no hay ninguno. En esta maqueta llega uno a los pocos segundos de registrarte.</p>'}
+ ${N[0]?`<section><h3 style="margin-bottom:10px">Así llegaría al móvil</h3><div class="phone"><div class="push"><span class="app">l<i class="dot"></i></span><span><b>LiveRadar</b><br>${esc(N[0].n)} recomienda ${esc(N[0].e.n)}, ${fmt(N[0].e.d,{day:'numeric',month:'long'})}</span></div><span>El punto se queda en el icono hasta que abras el aviso.</span></div><p class="soft" style="margin-top:8px">Simulación: los avisos de verdad llegarán con la app real.</p></section>`:''}</div>`},
+ me(){const R=all().filter(e=>S.rec.includes(e.id));const t=(l,L)=>`<section><h3 style="margin-bottom:10px">${l}</h3><div class="tags">${L.map(a=>`<span class="tag">${esc(a)}</span>`).join('')||'<span class="soft">Nada elegido</span>'}</div></section>`;return `<div class="sh">${head(S.name,'Tu perfil')}<section><h3 style="margin-bottom:10px">Recomiendas</h3>${R.map(mini).join('')||'<p class="soft">Pulsa «Lo recomiendo» en un concierto y aparecerá aquí.</p>'}</section>${t('Artistas',S.artists)}${t('Conciertos que te gustaron',S.concerts)}${t('Estilos',S.styles)}${t('Salas',S.venues)}<button class="btn alt" data-a="edit">Cambiar mis gustos</button><section><h3 style="margin-bottom:10px">Sigues a ${S.follow.length}</h3>${S.follow.map(n=>row(n)).join('')}</section><button class="link" data-a="reset">Empezar desde el principio, con la intro</button></div>`},
+ add(){return `<form class="sh" id="addf">${head('Añadir un concierto')}<label>Artista<input class="in" id="ad-n" required maxlength="80" autocomplete="off"></label><label>Sala<input class="in" id="ad-v" required maxlength="60" list="ad-l" autocomplete="off"></label><datalist id="ad-l">${[...new Set(EVENTS.map(e=>e.v))].sort().map(v=>`<option value="${esc(v)}">`).join('')}</datalist><label>Fecha<input class="in" id="ad-d" type="date" required min="${today()}" max="${plus(today(),42)}"></label><button class="btn wide">Añadir y recomendar</button></form>`}
+};
+const show=(k,v)=>{last=[k,v];const d=$('#dlg');d.innerHTML=SHEET[k](v);if(!d.open)d.showModal();d.scrollTop=0};
+const refresh=()=>{const d=$('#dlg');if(d.open&&last&&last[0]!=='add'){const y=d.scrollTop;d.innerHTML=SHEET[last[0]](last[1]);d.scrollTop=y}};
+
+// --- registro: 6 pasos ---
+const ok=()=>({artists:S.artists.length>=3,concerts:S.concerts.length>=3,styles:S.styles.length>0,venues:true,people:true,name:S.name.trim().length>1&&/^\S+@\S+\.\S+$/.test(S.email)})[S.step];
+const reg=()=>{const i=STEPS.indexOf(S.step);
+ const tog=(k,L)=>`<div class="tags">${L.map(x=>`<button class="tag ${S[k].includes(x)?'on':''}" data-a="tog" data-k="${k}" data-v="${esc(x)}" aria-pressed="${S[k].includes(x)}">${esc(x.replace(/^Sala /,''))}</button>`).join('')}</div>`;
+ const free=(k,ph)=>`${S[k].length<5?`<div><input class="in" id="q" placeholder="${ph}" aria-label="${ph}" autocomplete="off"></div><div class="sug" id="sug"></div>`:''}<div class="tags">${S[k].map(a=>`<button class="tag on" data-a="del" data-v="${esc(a)}" aria-label="Quitar ${esc(a)}">${esc(a)} ×</button>`).join('')}</div>`;
+ const B={artists:['¿Qué artistas te gustan?','Elige entre 3 y 5.',free('artists','Escribe un grupo o artista')],
+ concerts:['¿Qué conciertos te han gustado?','De los 2 últimos años. Escribe a quién viste, entre 3 y 5.',free('concerts','Escribe a quién viste')+(S.concerts.length<3?`<button class="link" data-a="skip">No me acuerdo de tantos, seguir</button>`:'')],
+ styles:['¿Qué te va?','Toca todos los que quieras.','<input class="in" id="sq" type="search" placeholder="Busca un estilo" aria-label="Buscar un estilo" autocomplete="off">'+Object.entries(SG).map(([t,L])=>`<section class="fam"><h2 style="font-size:18px;font-weight:800;margin-bottom:8px">${t}</h2>${tog('styles',L)}</section>`).join('')+'<p id="sn" hidden>Ese no lo tenemos. Elige el que más se le parezca.</p>'],venues:['¿A qué salas sueles ir?','Toca las que quieras, o sigue si ninguna.',tog('venues',VENUES)],
+ people:['Empieza con buena gente','Sigues a estas 5 personas. Verás primero lo que recomiendan y te avisaremos cuando añadan algo.',`<div class="box">${FIVE.map(n=>row(n)).join('')}</div>`],
+ name:['¿Cómo te llamas?','Así te verán los demás cuando recomiendes.',`<label>Nombre<input class="in" id="name" value="${esc(S.name)}" maxlength="30" autocomplete="given-name"></label><label>Correo<input class="in" id="email" type="email" value="${esc(S.email)}" autocomplete="email"></label><p class="soft">En esta maqueta el correo no se envía: se queda en este móvil.</p>`]}[S.step];
+ return `<div class="wrap reg"><div class="top" style="padding:0"><button class="ic" data-a="back" aria-label="Atrás">${ic('back')}</button><div class="bar" role="img" aria-label="Paso ${i+1} de ${STEPS.length}">${STEPS.map((_,j)=>`<i class="${j<=i?'on':''}"></i>`).join('')}</div></div><h1>${B[0]}</h1><p>${B[1]}</p>${B[2]}<div class="next"><button class="btn wide" data-a="next" ${ok()?'':'disabled'}>${i<STEPS.length-1?'Siguiente':'Ver conciertos'}</button></div></div>`};
+let qt,qn=0;
+const suggest=(q,extra=[])=>{const k=norm(q),b=$('#sug');if(!b)return;if(!k){b.innerHTML='';return}
+ const has=new Set(S[S.step].map(norm)),L=[];[...ARTISTS.filter(a=>norm(a).startsWith(k)),...ARTISTS.filter(a=>norm(a).includes(k)),...extra].forEach(a=>{if(L.length<5&&!has.has(norm(a))){has.add(norm(a));L.push(a)}});
+ if(k.length>1&&!has.has(k))L.push(q.trim());
+ b.innerHTML=L.map(a=>`<button data-a="pick" data-v="${esc(a)}">${esc(a)}</button>`).join('')};
+// En GitHub busca también en MusicBrainz; dentro de Claude solo usa la lista propia
+const remote=async q=>{const id=++qn;try{const r=await fetch('https://musicbrainz.org/ws/2/artist?fmt=json&limit=6&query='+encodeURIComponent(q)),j=await r.json();if(id===qn&&$('#q')?.value===q)suggest(q,j.artists.filter(a=>a.score>=60).map(a=>a.name))}catch{}};
+
+const render=()=>{document.documentElement.dataset.col=col;$('#cname').textContent=col[0].toUpperCase()+col.slice(1);$('#app').innerHTML=S.step?reg():(tab==='people'?peoplePage():home())+navbar();document.querySelectorAll('.pick button').forEach(b=>{const y=b.dataset.v===col;b.classList.toggle('on',y);b.setAttribute('aria-pressed',y)})};
+// Simula que alguien a quien sigues recomienda algo
+const simulate=()=>{if(S.news.length||!S.done)return;setTimeout(()=>{if(S.news.length||!S.done||S.step)return;const f=S.follow.find(n=>person(n));if(!f)return;const p=person(f);const e=all().filter(e=>!who(e).includes(f)&&e.d>plus(today(),5)).sort((a,b)=>b.s.filter(x=>p.s.includes(x)).length-a.s.filter(x=>p.s.includes(x)).length)[0];if(!e)return;S.news.push({n:f,id:e.id});S.seen=false;keep();render();toast(`${f} acaba de recomendar ${e.n}`)},9000)};
+// El mando gira desde donde estaba: se repinta y luego se mueve la aguja
+const turn=()=>{const k=$('.knob'),a=k?.style.getPropertyValue('--turn'),f=document.activeElement?.dataset?.v;render();const n=$('.knob');if(!n)return;if(a){const b=n.style.getPropertyValue('--turn');n.style.setProperty('--turn',a);n.offsetWidth;n.style.setProperty('--turn',b)}(f&&MODES[f]?$(`.sel [data-v=${f}]`):n)?.focus({preventScroll:true})};
+// Presentación de 6 segundos: solo la primera vez, y se puede saltar
+let it;const intro=()=>{$('.intro')?.remove();clearTimeout(it);const d=document.createElement('div');d.className='intro';d.setAttribute('role','dialog');d.setAttribute('aria-label','Presentación de LiveRadar');
+ const P=[['Marta',34,30,.5],['Hugo',62,24,1],['Irene',68,46,1.5],['Pablo',38,56,2.4],['Lucía',52,40,3]];
+ d.innerHTML=`<div class="scr"><div class="sw"></div>${P.map(([n,x,y,t])=>av(n,54).replace('style="',`style="left:${x}%;top:${y}%;animation-delay:${t}s;`)).join('')}</div><p class="say a">Tu próximo grupo favorito…</p><p class="say b">…ya lo ha visto alguien con tu mismo gusto.</p><div class="say c"><span class="logo" style="font-size:inherit;padding:0">l<span>ı</span>veradar</div><button class="skip">Saltar</button>`;
+ d.querySelector('.c').insertAdjacentHTML('beforeend','<small>Descubre música a través de gente que escucha como tú.</small>');
+ const end=()=>{clearTimeout(it);d.remove()};d.addEventListener('click',end);document.body.append(d);it=setTimeout(end,6700);try{localStorage.setItem(KEY+'-intro','1')}catch{}};
+const toggle=(L,v)=>{const i=L.indexOf(v);i<0?L.push(v):L.splice(i,1);return i<0};
+const need=()=>{if(S.done)return false;$('#dlg').innerHTML=`<div class="sh">${head('Primero, tu perfil','Son 6 pasos y unos 2 minutos.')}<button class="btn wide" data-a="start">Crear mi perfil</button></div>`;last=null;if(!$('#dlg').open)$('#dlg').showModal();return true};
+const go=s=>{S.step=s;keep();render();scrollTo(0,0)};
+const A={
+ col(v){col=v;try{localStorage.setItem(KEY+'-col',v)}catch{}render();refresh()},
+ tab(v){tab=v;tq='';moreP=false;render();scrollTo(0,0)},
+ filter(v){filter=v;sel=null;wide=false;limit=20;render()},mode(v){mode=v;limit=20;turn()},turn(){const k=['all','you','mine','wild'];mode=k[(k.indexOf(mode)+1)%4];limit=20;turn()},day(v){sel=sel===v?null:v;limit=20;render()},wide(){wide=!wide;sel=null;limit=20;render()},skip(){go(STEPS[STEPS.indexOf(S.step)+1])},more(){limit+=20;render()},
+ event(v){show('event',v)},person(v){if(person(v))show('person',v)},me(){show('me')},add(){if(!need())show('add')},
+ bell(){S.seen=true;keep();render();show('bell')},close(){$('#dlg').close()},
+ rec(v){if(need())return;const y=toggle(S.rec,v);keep();render();refresh();toast(y?'Recomendado. Lo verán quienes te siguen':'Recomendación retirada')},
+ save(v){if(need())return;const y=toggle(S.save,v);keep();render();refresh();toast(y?'Guardado en «Me interesan»':'Quitado de «Me interesan»')},
+ moreP(){moreP=true;render()},dial(){open=!open;render()},
+ follow(v){if(!S.done&&!S.step){need();return}toggle(S.follow,v);keep();render();refresh()},
+ start(){$('#dlg').close();go('artists')},edit(){$('#dlg').close();go('artists')},
+ back(){const i=STEPS.indexOf(S.step);go(i?STEPS[i-1]:null)},
+ next(){if(!ok())return;const i=STEPS.indexOf(S.step);if(i<STEPS.length-1){go(STEPS[i+1]);return}const first=!S.done;S.done=true;S.name=S.name.trim();tab='home';filter='all';mode='you';sel=null;limit=20;go(null);if(first)toast(`Hola, ${S.name}. Esto es lo que recomienda tu gente`);simulate()},
+ tog(v,b){toggle(S[b.dataset.k],v);keep();render()},
+ pick(v){const L=S[S.step];if(L.length<5)L.push(v);keep();render();$('#q')?.focus()},del(v){toggle(S[S.step],v);keep();render()},
+ reset(){$('#dlg').close();S=fresh();mode='you';filter='all';sel=null;keep();render();tab='home';open=false;render();scrollTo(0,0);intro()}
+};
+document.addEventListener('click',ev=>{if(ev.target===$('#dlg')){$('#dlg').close();return}const b=ev.target.closest('[data-a]');if(b)A[b.dataset.a](b.dataset.v,b)});
+document.addEventListener('input',ev=>{const t=ev.target;if(t.id==='pq'){tq=t.value;$('#plist').innerHTML=peopleList()}if(t.id==='sq'){const k=norm(t.value);let n=0;document.querySelectorAll('.fam').forEach(f=>{const T=[...f.querySelectorAll('.tag')],all=norm(f.firstChild.textContent).includes(k);T.forEach(b=>{b.hidden=!(all||norm(b.dataset.v).includes(k));n+=!b.hidden});f.hidden=T.every(b=>b.hidden)});$('#sn').hidden=n>0}if(t.id==='q'){suggest(t.value);clearTimeout(qt);if(t.value.trim().length>2)qt=setTimeout(remote,400,t.value)}
+ if(t.id==='name'||t.id==='email'){S[t.id]=t.value;keep();$('[data-a=next]').disabled=!ok()}});
+document.addEventListener('keydown',ev=>{if(ev.key!=='Enter')return;if(ev.target.id==='q'){ev.preventDefault();$('#sug button')?.click()}else if(['name','email'].includes(ev.target.id))$('[data-a=next]').click()});
+document.addEventListener('submit',ev=>{ev.preventDefault();const n=$('#ad-n').value.trim(),v=$('#ad-v').value.trim(),d=$('#ad-d').value;if(!n||!v||!d)return;
+ let e=all().find(x=>norm(x.n)===norm(n)&&x.d===d);const dup=!!e;if(!e){e={id:'mio'+Date.now(),n,d,v,s:[],r:[]};S.added.push(e)}if(!S.rec.includes(e.id))S.rec.push(e.id);keep();render();show('event',e.id);toast(dup?'Ya estaba en la lista. Lo has recomendado':'Añadido y recomendado')});
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(COLS.includes(h))A.col(h)});
+render();simulate();
+let seen=0;try{seen=localStorage.getItem(KEY+'-intro')}catch{}if(!seen&&!S.step)intro();
+}
+</script>
+</body>
+</html>
